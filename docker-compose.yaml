@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: svyaz
+      POSTGRES_PASSWORD: svyaz
+      POSTGRES_DB: svyaz
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U svyaz -d svyaz"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      DATABASE_URL: postgres://svyaz:svyaz@db:5432/svyaz
+      AUTH_SECRET: dev-change-me-integrator-platform-svyaz-id
+      LOST_PETS_API_URL: http://host.docker.internal:8000
+      LOST_PETS_APP_URL: http://localhost:5173
+      SVYAZ_HANDOFF_SECRET: dev-svyaz-lost-pets
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  tests:
+    build: .
+    profiles: ["test"]
+    command: ["npm", "test"]
+
+volumes:
+  pgdata:

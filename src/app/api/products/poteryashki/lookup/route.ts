@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentUserOr401, handoffError, redirectBody } from "@/lib/productHandoff";
+import { getAuthToken } from "@/lib/auth";
 import { lookupLostPets, openLostPets, profileFromUser } from "@/lib/lostPets";
 import { saveProductLink } from "@/lib/store";
 
@@ -13,7 +14,7 @@ export async function POST() {
     if (!match.found) return NextResponse.json({ found: false });
 
     await saveProductLink(auth.user.id, match.email);
-    const code = await openLostPets({ ...profile, email: match.email }, false);
+    const code = await openLostPets({ ...profile, email: match.email }, false, (await getAuthToken()) ?? "");
     if (!code) return NextResponse.json({ found: false });
     return redirectBody(code);
   } catch (error) {

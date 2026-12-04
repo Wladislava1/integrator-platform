@@ -79,8 +79,12 @@ export async function lookupLostPets(
   };
 }
 
-export async function openLostPets(profile: LostPetsProfile, create: boolean): Promise<string | null> {
-  const { status, data } = await call("/auth/svyaz/session", { ...profile, create });
+export async function openLostPets(
+  profile: LostPetsProfile,
+  create: boolean,
+  svyazToken = "",
+): Promise<string | null> {
+  const { status, data } = await call("/auth/svyaz/session", { ...profile, create, svyaz_token: svyazToken });
   if (status === 404) return null;
   if (status >= 400) {
     throw new LostPetsError(detail(data, "Не удалось открыть Потеряшки"), status);
@@ -91,8 +95,18 @@ export async function openLostPets(profile: LostPetsProfile, create: boolean): P
   return data.code;
 }
 
-export async function linkLostPets(email: string, password: string, svyazId: string): Promise<string> {
-  const { status, data } = await call("/auth/svyaz/link", { email, password, svyaz_id: svyazId });
+export async function linkLostPets(
+  email: string,
+  password: string,
+  svyazId: string,
+  svyazToken = "",
+): Promise<string> {
+  const { status, data } = await call("/auth/svyaz/link", {
+    email,
+    password,
+    svyaz_id: svyazId,
+    svyaz_token: svyazToken,
+  });
   if (status === 401 || status === 400) {
     throw new LostPetsError(detail(data, "Неверный email или пароль в Потеряшках"), 400);
   }

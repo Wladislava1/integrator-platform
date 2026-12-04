@@ -18,6 +18,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - run: docker compose config --quiet
+      - run: docker compose run --build --rm -T tests
       - run: npm ci
-      - run: npm test
       - run: npm run build

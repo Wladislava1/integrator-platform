@@ -1,7 +1,7 @@
 # Integrator Platform — Связь ID
 
 Платформа единого входа **Связь ID** для физического лица и каталог продуктов.  
-Продукт спрашивает платформу, кто вошёл, и получает имя и почту через `GET /api/identity`. Каталог открывает подключённый продукт «Потеряшки». Отдельный показ имени внутри Потеряшек по этому запросу ещё не подключён.
+Продукт «Потеряшки» подключается к Связь ID. Из каталога и по кнопке «Войти с помощью Связь ID» человек попадает в продукт, а продукт вызывает `GET /api/identity` и показывает то же имя и почту.
 
 Спецификация версии 1.1: [docs/01-requirements.md](docs/01-requirements.md).
 
@@ -17,7 +17,7 @@
 | FR-6 | Смена пароля | обязательно в этом семестре | уже есть |
 | FR-7 | Тема интерфейса | обязательно в этом семестре | уже есть |
 | FR-8 | Продукт узнаёт, кто вошёл | обязательно в этом семестре | уже есть |
-| FR-9 | Тестовый продукт показывает имя и email | обязательно в этом семестре | нужно сделать |
+| FR-9 | Тестовый продукт показывает имя и email | обязательно в этом семестре | уже есть |
 | NFR-1 | Браузер, широкий и узкий экран | обязательно в этом семестре | уже есть |
 | NFR-2 | Повторное открытие входа быстрее 2 секунд | обязательно в этом семестре | уже есть |
 | NFR-3 | Пароль только как хеш, cookie HttpOnly | обязательно в этом семестре | уже есть |
@@ -39,15 +39,29 @@
 
 ## Запуск
 
+Нужен Docker с Compose. Команды выполняются в каталоге с `docker-compose.yaml`.
+
+Автотесты. Контейнер сам печатает итог и завершается. Код 0 значит, что тесты прошли.
+
 ```bash
-git clone https://github.com/Wladislava1/integrator-platform.git
-cd integrator-platform
+docker compose run --build --rm -T tests
+```
+
+Штатный запуск. Приложение слушает http://localhost:3000. Успех: открывается страница входа, после регистрации виден каталог с карточкой «Потеряшки».
+
+```bash
+docker compose up --build app
+```
+
+Остановка: `docker compose down`. Подробности и демонстрационный человек: [docs/05-deployment.md](docs/05-deployment.md).
+
+Локально без Docker, для разработки:
+
+```bash
 cp .env.example .env
 npm ci
 npm run dev
 ```
-
-Откройте [http://localhost:3000](http://localhost:3000).
 
 ### Проверка работоспособности
 
@@ -71,7 +85,7 @@ npm test
 npm run build
 ```
 
-`npm test` проверяет операцию связи с Потеряшками по двум примерам из [контракта](docs/interface-contract.md) и сценарий US-8: ответ `GET /api/identity` с токеном и отказ без заголовка. Внешние сервисы для этих тестов не нужны. `npm run build` собирает проект. Те же команды запускает GitHub Actions при pull request в `main`: [`.github/workflows/checks.yml`](.github/workflows/checks.yml).
+В GitHub Actions тесты запускаются той же командой Compose: `docker compose run --build --rm -T tests`. Дополнительная проверка — `npm run build`. Файл: [`.github/workflows/checks.yml`](.github/workflows/checks.yml). Таблица обязательных требований: [docs/04-testing.md](docs/04-testing.md).
 
 Swagger UI: [http://localhost:3000/api-docs](http://localhost:3000/api-docs) (спека `public/openapi.json`).
 
@@ -92,6 +106,7 @@ Swagger UI: [http://localhost:3000/api-docs](http://localhost:3000/api-docs) (с
 | Дата | ОС | Кто проверял | Результат |
 |------|----|--------------|-----------|
 | 2026-10-26 | Windows 10 | Владислава | `npm run dev` + `npm run smoke` — OK |
+| 2026-12-04 | Windows 10 | Владислава | `docker compose run --build --rm -T tests` — 4 теста, код 0. `docker compose up --build app` — вход, каталог «Потеряшки», переход в продукт |
 
 ## Структура
 

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentUserOr401, handoffError, redirectBody } from "@/lib/productHandoff";
+import { getAuthToken } from "@/lib/auth";
 import { openLostPets, profileFromUser } from "@/lib/lostPets";
 import { saveProductLink } from "@/lib/store";
 
@@ -8,7 +9,7 @@ export async function POST() {
     const auth = await currentUserOr401();
     if ("error" in auth) return auth.error;
 
-    const code = await openLostPets(profileFromUser(auth.user), true);
+    const code = await openLostPets(profileFromUser(auth.user), true, (await getAuthToken()) ?? "");
     if (!code) {
       return NextResponse.json({ error: "Не удалось открыть Потеряшки" }, { status: 502 });
     }

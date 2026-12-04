@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentUserOr401, handoffError, redirectBody } from "@/lib/productHandoff";
+import { getAuthToken } from "@/lib/auth";
 import { linkLostPets } from "@/lib/lostPets";
 import { saveProductLink } from "@/lib/store";
 import { productLoginSchema } from "@/lib/validation";
@@ -18,7 +19,12 @@ export async function POST(request: Request) {
       );
     }
 
-    const code = await linkLostPets(parsed.data.email, parsed.data.password, auth.user.id);
+    const code = await linkLostPets(
+      parsed.data.email,
+      parsed.data.password,
+      auth.user.id,
+      (await getAuthToken()) ?? "",
+    );
     await saveProductLink(auth.user.id, parsed.data.email);
     return redirectBody(code);
   } catch (error) {
