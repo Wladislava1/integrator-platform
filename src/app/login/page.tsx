@@ -5,6 +5,11 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { AuthCard } from "@/components/AuthCard";
 
+function safeNext() {
+  const next = new URLSearchParams(window.location.search).get("next") ?? "";
+  return next.startsWith("/") && !next.startsWith("//") ? next : "/catalog";
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -27,7 +32,7 @@ export default function LoginPage() {
         setError(data.error ?? "Ошибка входа");
         return;
       }
-      router.push("/catalog");
+      router.push(safeNext());
       router.refresh();
     } catch {
       setError("Сеть недоступна");

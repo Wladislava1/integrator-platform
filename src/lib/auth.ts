@@ -60,6 +60,11 @@ export async function clearAuthCookie(): Promise<void> {
   jar.delete(COOKIE_NAME);
 }
 
+export async function getAuthToken(): Promise<string | null> {
+  const jar = await cookies();
+  return jar.get(COOKIE_NAME)?.value ?? null;
+}
+
 export async function getCurrentUser(): Promise<PublicUser | null> {
   const jar = await cookies();
   const token = jar.get(COOKIE_NAME)?.value;
