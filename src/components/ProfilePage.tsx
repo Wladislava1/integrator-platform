@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { FaAddressCard } from "react-icons/fa";
 import { FaKey } from "react-icons/fa6";
 import { IoSettingsSharp } from "react-icons/io5";
@@ -60,6 +60,12 @@ export function ProfilePage({ user }: { user: PublicUser }) {
   const [pwdLoading, setPwdLoading] = useState(false);
 
   const avatar = useMemo(() => initials(data), [data]);
+
+  useEffect(() => {
+    if (!profileMsg) return;
+    const timer = window.setTimeout(() => setProfileMsg(""), 3000);
+    return () => window.clearTimeout(timer);
+  }, [profileMsg]);
 
   async function saveProfile(event: FormEvent) {
     event.preventDefault();
@@ -156,7 +162,21 @@ export function ProfilePage({ user }: { user: PublicUser }) {
                 </div>
               </div>
               {profileMsg ? (
-                <p className="text-sm text-[var(--brand-strong)]">{profileMsg}</p>
+                <div
+                  role="status"
+                  className="flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm"
+                  style={{ background: "var(--brand-soft)", color: "var(--brand-strong)" }}
+                >
+                  <span>{profileMsg}</span>
+                  <button
+                    type="button"
+                    className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-base leading-none"
+                    aria-label="Закрыть"
+                    onClick={() => setProfileMsg("")}
+                  >
+                    ×
+                  </button>
+                </div>
               ) : null}
               <button type="button" className="btn-primary" onClick={() => setEditing(true)}>
                 Редактировать

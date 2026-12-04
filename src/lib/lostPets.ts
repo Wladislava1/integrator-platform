@@ -17,7 +17,7 @@ export type LostPetsProfile = {
   email: string;
   name: string;
   phone: string;
-  city: string;
+  address: string;
   avatar_url: string | null;
   svyaz_id: string;
 };
@@ -27,7 +27,7 @@ export function profileFromUser(user: PublicUser): LostPetsProfile {
     email: user.email,
     name: user.fullName || user.email,
     phone: user.phone,
-    city: user.address,
+    address: user.address,
     avatar_url: user.avatarUrl,
     svyaz_id: user.id,
   };

@@ -49,6 +49,7 @@ export async function createUser(input: {
   lastName: string;
   firstName: string;
   middleName?: string;
+  gender?: User["gender"];
 }): Promise<User> {
   await ensureDb();
   const id = randomUUID();
@@ -56,8 +57,8 @@ export async function createUser(input: {
   try {
     await client.query("BEGIN");
     await client.query(
-      `INSERT INTO users (id, email, password_hash, last_name, first_name, middle_name)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
+      `INSERT INTO users (id, email, password_hash, last_name, first_name, middle_name, gender)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
       [
         id,
         input.email.trim().toLowerCase(),
@@ -65,6 +66,7 @@ export async function createUser(input: {
         input.lastName.trim(),
         input.firstName.trim(),
         (input.middleName ?? "").trim(),
+        input.gender === "male" || input.gender === "female" ? input.gender : "",
       ],
     );
     await client.query(`INSERT INTO user_settings (user_id, theme) VALUES ($1, 'light')`, [id]);

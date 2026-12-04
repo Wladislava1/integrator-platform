@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createToken, hashPassword, setAuthCookie } from "@/lib/auth";
+import { detectGender } from "@/lib/gender";
 import { buildFullName } from "@/lib/types";
 import { createUser, findUserByEmail, recordSession, toPublicUser } from "@/lib/store";
 import { registerSchema } from "@/lib/validation";
@@ -31,6 +32,7 @@ export async function POST(request: Request) {
       lastName,
       firstName,
       middleName,
+      gender: detectGender(firstName, middleName ?? ""),
     });
     const token = await createToken({
       sub: user.id,
